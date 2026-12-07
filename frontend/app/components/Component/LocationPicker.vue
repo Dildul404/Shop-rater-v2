@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { MapPin, Loader2, Search, X } from 'lucide-vue-next'
 import type { ShopCoordinates } from '~/types/shop/shop-coordinates'
 import type { GeoapifyFeature } from '~/composables/useMapPicker'
@@ -17,6 +17,11 @@ const props = withDefaults(
         loading: false,
     },
 )
+
+const emit = defineEmits<{
+    (e: 'update:coordinates', value: { lat: number; lng: number }): void
+    (e: 'update:address', value: string): void
+}>()
 
 const mapEl = ref<HTMLElement | null>(null)
 const searchContainer = ref<HTMLElement | null>(null)
@@ -36,6 +41,16 @@ const {
     selectPlace,
 } = useMapPicker(mapEl, {
     center: initialCenter,
+})
+
+// Sinkronisasi emit ke parent saat latitude/longitude berubah
+watch([latitude, longitude], ([lat, lng]) => {
+    emit('update:coordinates', { lat, lng })
+})
+
+// Sinkronisasi emit alamat ke parent
+watch(address, (addr) => {
+    emit('update:address', addr)
 })
 
 // Sinkronisasi jika prop coordinates berubah dari parent
@@ -73,6 +88,12 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     document.removeEventListener('click', handleClickOutside)
+})
+
+defineExpose({
+    latitude,
+    longitude,
+    address,
 })
 </script>
 
