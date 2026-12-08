@@ -10,7 +10,7 @@ import {
 } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { Toaster as Sonner } from 'vue-sonner'
-import { cn } from '@/lib/utils'
+import { cn } from '~/utils/utils'
 
 const props = withDefaults(defineProps<ToasterProps>(), {
   position: 'top-right',
