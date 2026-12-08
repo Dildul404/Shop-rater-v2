@@ -17,6 +17,7 @@ import {
   Home,
   Upload,
   Store,
+  Search,
 } from 'lucide-vue-next'
 </script>
 
@@ -64,6 +65,14 @@ import {
                 <NuxtLink to="/shop-detail">
                   <Store />
                   <span>Shop Detail</span>
+                </NuxtLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton as-child tooltip="Explore Shops">
+                <NuxtLink to="/explore">
+                  <Search />
+                  <span>Explore Shop</span>
                 </NuxtLink>
               </SidebarMenuButton>
             </SidebarMenuItem>

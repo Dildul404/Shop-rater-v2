@@ -7,27 +7,28 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
   XIcon,
-} from '@lucide/vue'
-import { cn } from 'cn'
+} from 'lucide-vue-next'
+import { computed } from 'vue'
 import { Toaster as Sonner } from 'vue-sonner'
+import { cn } from '@/lib/utils'
 
-export interface GlossySonnerProps extends ToasterProps {
-  class?: string
-}
-
-const props = withDefaults(defineProps<GlossySonnerProps>(), {
+const props = withDefaults(defineProps<ToasterProps>(), {
   position: 'top-right',
   richColors: false,
   closeButton: true,
+})
+
+// Buang class & toastOptions supaya tidak menimpa konfigurasi di template
+const delegatedProps = computed(() => {
+  const { class: _class, toastOptions: _toastOptions, ...rest } = props
+  return rest
 })
 </script>
 
 <template>
   <Sonner
+    v-bind="delegatedProps"
     :class="cn('toaster group', props.class)"
-    :position="props.position"
-    :rich-colors="props.richColors"
-    :close-button="props.closeButton"
     :toast-options="{
       classes: {
         toast:
@@ -46,7 +47,6 @@ const props = withDefaults(defineProps<GlossySonnerProps>(), {
         info: 'glossy-toast-info',
       },
     }"
-    v-bind="props"
   >
     <template #success-icon>
       <div class="flex size-7 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 backdrop-blur-sm border border-emerald-500/20 shadow-sm">
