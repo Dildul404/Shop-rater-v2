@@ -1,20 +1,26 @@
 package db
 
 import (
-	"database/sql"
 	"log"
 
-	_ "github.com/go-sql-driver/mysql"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm"
 )
 
-func Connect() *sql.DB {
-	dsn := "root:@tcp(127.0.0.1:3306)/shop_rater_v2"
-	conn, err := sql.Open("mysql", dsn)
+func Connect() *gorm.DB {
+	dsn := "root:@tcp(127.0.0.1:3306)/shop_rater_v2?charset=utf8mb4&parseTime=True&loc=Local"
+	conn, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err := conn.Ping(); err != nil {
+
+	sqlDB, err := conn.DB()
+	if err != nil {
 		log.Fatal(err)
 	}
+	if err := sqlDB.Ping(); err != nil {
+		log.Fatal(err)
+	}
+
 	return conn
 }

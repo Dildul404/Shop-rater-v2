@@ -23,7 +23,9 @@ func cors(next http.Handler) http.Handler {
 
 func main() {
 	database := db.Connect()
-	defer database.Close()
+	if sqlDB, err := database.DB(); err == nil {
+		defer sqlDB.Close()
+	}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/shops", handlers.GetShops(database))
