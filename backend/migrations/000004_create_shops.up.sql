@@ -1,0 +1,25 @@
+-- Baseline: tabel shops.
+CREATE TABLE IF NOT EXISTS `shops` (
+  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `owner_id` bigint UNSIGNED DEFAULT NULL,
+  `category_id` bigint UNSIGNED NOT NULL,
+  `location_id` bigint UNSIGNED NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `slug` varchar(180) NOT NULL,
+  `description` text,
+  `latitude` decimal(10,7) NOT NULL,
+  `longitude` decimal(10,7) NOT NULL,
+  `status` enum('pending','active','inactive','rejected') NOT NULL DEFAULT 'pending',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_shops_slug` (`slug`),
+  KEY `idx_shops_owner` (`owner_id`),
+  KEY `idx_shops_category` (`category_id`),
+  KEY `idx_shops_location` (`location_id`),
+  KEY `idx_shops_coordinates` (`latitude`,`longitude`),
+  KEY `idx_shops_status` (`status`),
+  CONSTRAINT `fk_shops_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`),
+  CONSTRAINT `fk_shops_location` FOREIGN KEY (`location_id`) REFERENCES `locations` (`id`),
+  CONSTRAINT `fk_shops_owner` FOREIGN KEY (`owner_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
