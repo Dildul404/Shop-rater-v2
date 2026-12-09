@@ -17,7 +17,11 @@ import {
   Home,
   Upload,
   Store,
+  Search,
+  Heart,
 } from 'lucide-vue-next'
+
+const route = useRoute()
 </script>
 
 <template>
@@ -44,7 +48,7 @@ import {
         <SidebarGroupContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton as-child tooltip="Home">
+              <SidebarMenuButton as-child tooltip="Home" :is-active="route.path === '/'">
                 <NuxtLink to="/">
                   <Home />
                   <span>Home</span>
@@ -52,7 +56,7 @@ import {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton as-child tooltip="Upload Shop">
+              <SidebarMenuButton as-child tooltip="Upload Shop" :is-active="route.path === '/upload-shop'">
                 <NuxtLink to="/upload-shop">
                   <Upload />
                   <span>Upload Shop</span>
@@ -60,10 +64,26 @@ import {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton as-child tooltip="Shop Detail">
+              <SidebarMenuButton as-child tooltip="Shop Detail" :is-active="route.path.startsWith('/shop-detail')">
                 <NuxtLink to="/shop-detail">
                   <Store />
                   <span>Shop Detail</span>
+                </NuxtLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton as-child tooltip="Explore Shops" :is-active="route.path === '/explore'">
+                <NuxtLink to="/explore">
+                  <Search />
+                  <span>Explore Shop</span>
+                </NuxtLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton as-child tooltip="Favorite Shops" :is-active="route.path === '/favorites'">
+                <NuxtLink to="/favorites">
+                  <Heart />
+                  <span>Favorite Shops</span>
                 </NuxtLink>
               </SidebarMenuButton>
             </SidebarMenuItem>

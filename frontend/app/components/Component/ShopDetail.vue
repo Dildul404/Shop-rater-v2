@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { toast } from 'vue-sonner'
+import { PenLine } from 'lucide-vue-next'
 import type { Shop } from '~/types/shop'
 
 const props = withDefaults(
@@ -69,6 +71,62 @@ function next() {
 const formatTime = (t?: string | null) => (t ? t.slice(0, 5) : '')
 
 const card = 'rounded-2xl border border-neutral-200 bg-white p-6'
+
+const route = useRoute()
+const { isLoggedIn, user } = useAuth()
+const { getStars } = useStarRating()
+const { getReviews, getRatingStats, addReview } = useShopReviews()
+
+const isReviewModalOpen = ref(false)
+
+const shopReviews = computed(() => {
+  if (!currentShop.value) return []
+  return getReviews(currentShop.value.id, currentShop.value.rating)
+})
+
+const ratingStats = computed(() => {
+  if (!currentShop.value) return { average: 0, total: 0 }
+  return getRatingStats(currentShop.value.id, currentShop.value.rating)
+})
+
+function handleOpenWriteReview() {
+  if (!isLoggedIn.value) {
+    toast.info('Login required', {
+      description: 'Please sign in to write a review for this shop.',
+    })
+    navigateTo({
+      path: '/login',
+      query: { redirect: route.fullPath },
+    })
+    return
+  }
+  isReviewModalOpen.value = true
+}
+
+function handleSubmitReview(payload: {
+  rating: number
+  title: string
+  comment: string
+  photos: string[]
+}) {
+  if (!currentShop.value) return
+  addReview(
+    currentShop.value.id,
+    {
+      userName: user.value?.name || 'Customer',
+      userAvatar: user.value?.avatar ?? null,
+      rating: payload.rating,
+      title: payload.title,
+      comment: payload.comment,
+      photos: payload.photos,
+    },
+    currentShop.value.rating,
+  )
+  isReviewModalOpen.value = false
+  toast.success('Review submitted', {
+    description: 'Thank you for sharing your experience!',
+  })
+}
 </script>
 
 <template>
@@ -246,18 +304,67 @@ const card = 'rounded-2xl border border-neutral-200 bg-white p-6'
         <!-- Rating Overview / Reviews -->
         <div :class="card">
           <h3 class="mb-4 text-lg font-bold">Rating & Reviews</h3>
-          <div v-if="currentShop?.rating" class="flex items-center gap-3">
-            <span class="text-4xl font-extrabold text-neutral-900">
-              {{ currentShop.rating.average.toFixed(1) }}
-            </span>
-            <div class="flex flex-col text-sm text-neutral-500">
-              <span class="font-medium text-neutral-800">Skor rata-rata</span>
-              <span>{{ currentShop.rating.totalReviews }} ulasan total</span>
+          <template v-if="currentShop">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl font-extrabold text-neutral-900">
+                {{ ratingStats.average.toFixed(1) }}
+              </span>
+              <div class="flex flex-col gap-0.5 text-sm text-neutral-500">
+                <div class="flex items-center gap-0.5">
+                  <template v-for="(star, i) in getStars(ratingStats.average)" :key="i">
+                    <svg v-if="star === 'full'" class="size-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
+                    </svg>
+                    <svg v-else-if="star === 'half'" class="size-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                      <defs>
+                        <linearGradient :id="`detail-half-${i}`">
+                          <stop offset="50%" stop-color="currentColor" />
+                          <stop offset="50%" stop-color="#d1d5db" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        :fill="`url(#detail-half-${i})`"
+                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
+                      />
+                    </svg>
+                    <svg v-else class="size-4 text-neutral-300" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
+                    </svg>
+                  </template>
+                </div>
+                <span class="font-medium text-neutral-800">Skor rata-rata</span>
+                <span>{{ ratingStats.total }} ulasan total</span>
+              </div>
             </div>
-          </div>
-          <div v-else-if="!currentShop" class="h-12 rounded bg-neutral-100"></div>
+
+            <button
+              type="button"
+              class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800"
+              @click="handleOpenWriteReview"
+            >
+              <PenLine class="size-4" />
+              <span>Write a Review</span>
+            </button>
+          </template>
+          <div v-else class="h-12 rounded bg-neutral-100"></div>
         </div>
       </div>
     </div>
+
+    <!-- Customer Reviews Section -->
+    <ComponentCustomerReviews
+      v-if="currentShop"
+      :reviews="shopReviews"
+      :average-rating="ratingStats.average"
+      :total-reviews="ratingStats.total"
+    />
+
+    <!-- Write a Review Modal -->
+    <ComponentWriteReviewModal
+      :open="isReviewModalOpen"
+      :shop-name="currentShop?.name ?? ''"
+      @close="isReviewModalOpen = false"
+      @submit="handleSubmitReview"
+    />
   </section>
 </template>
