@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Shop } from '~/types/shop'
-import { Button } from '@/components/ui/button'
 import { MapPin, Heart } from 'lucide-vue-next'
 
 defineProps<{
@@ -116,9 +115,6 @@ function getPrimaryImage(shop: Shop): string | null {
         <!-- Tombol aksi -->
         <div class="flex gap-2">
           <ComponentSheet textButton="Overview" :shop="shop" />
-          <Button size="sm" variant="outline">
-            <MapPin data-icon="inline-end" /> Map
-          </Button>
         </div>
       </div>
     </div>
