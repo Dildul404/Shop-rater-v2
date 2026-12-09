@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import type { Shop } from '~/types/shop'
 import { Button } from '@/components/ui/button'
-import { MapPin } from 'lucide-vue-next'
+import { MapPin, Heart } from 'lucide-vue-next'
 
 defineProps<{
   shop: Shop
 }>()
 
 const { getStars } = useStarRating()
+const { isFavorite, toggleFavorite } = useFavoriteShops()
 
 // Ambil URL gambar utama, fallback ke gambar pertama
 function getPrimaryImage(shop: Shop): string | null {
@@ -47,6 +48,19 @@ function getPrimaryImage(shop: Shop): string | null {
       >
         {{ shop.category.name }}
       </span>
+      <!-- Tombol Favorite -->
+      <button
+        type="button"
+        :aria-label="isFavorite(shop.id) ? 'Remove from favorites' : 'Add to favorites'"
+        :aria-pressed="isFavorite(shop.id)"
+        class="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-white/90 text-neutral-700 shadow-sm backdrop-blur-sm transition hover:scale-105 hover:bg-white"
+        @click.stop.prevent="toggleFavorite(shop.id)"
+      >
+        <Heart
+          class="size-4 transition"
+          :class="isFavorite(shop.id) ? 'fill-rose-500 text-rose-500' : 'text-neutral-700'"
+        />
+      </button>
     </div>
 
     <!-- Konten bawah -->
