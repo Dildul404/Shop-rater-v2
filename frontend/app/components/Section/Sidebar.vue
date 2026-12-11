@@ -19,9 +19,11 @@ import {
   Store,
   Search,
   Heart,
+  User,
 } from 'lucide-vue-next'
 
 const route = useRoute()
+const { user, isLoggedIn } = useAuth()
 </script>
 
 <template>
@@ -92,7 +94,37 @@ const route = useRoute()
       </SidebarGroup>
     </SidebarContent>
 
-    <SidebarFooter />
+    <SidebarFooter>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            size="lg"
+            as-child
+            :tooltip="isLoggedIn ? (user?.name ?? 'User') : 'Login'"
+          >
+            <NuxtLink to="/login">
+              <div class="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-sidebar-accent text-sidebar-accent-foreground">
+                <img
+                  v-if="user?.avatar"
+                  :src="user.avatar"
+                  :alt="user.name"
+                  class="size-full object-cover"
+                />
+                <User v-else class="size-4" />
+              </div>
+              <div class="grid flex-1 text-left text-sm leading-tight">
+                <span class="truncate font-semibold">
+                  {{ isLoggedIn ? user?.name : 'Guest' }}
+                </span>
+                <span class="truncate text-xs text-muted-foreground">
+                  {{ isLoggedIn ? user?.email : 'Sign in to account' }}
+                </span>
+              </div>
+            </NuxtLink>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarFooter>
     <SidebarRail />
   </Sidebar>
 </template>
