@@ -21,23 +21,31 @@ const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value
 }
 
-const handleLogin = () => {
+const { login } = useAuth()
+
+const handleLogin = async () => {
   errorMessage.value = ''
 
   if (!email.value.trim() || !password.value.trim()) {
-    errorMessage.value = 'Please enter both your email and password.'
+    errorMessage.value = 'Email dan password wajib diisi.'
     return
   }
 
   isSubmitting.value = true
 
-  // Dummy local interaction without backend/API
-  setTimeout(() => {
-    isSubmitting.value = false
+  try {
+    const res = await login(email.value, password.value, rememberMe.value)
     toast.success('Signed in successfully', {
-      description: `Welcome back, ${email.value.trim()}`,
+      description: `Welcome back, ${res.user.name}`,
     })
-  }, 500)
+    await navigateTo('/')
+  } catch (err: any) {
+    const msg = err?.data?.error || err?.message || 'Gagal masuk ke akun.'
+    errorMessage.value = msg
+    toast.error('Login gagal', { description: msg })
+  } finally {
+    isSubmitting.value = false
+  }
 }
 </script>
 
@@ -148,13 +156,6 @@ const handleLogin = () => {
           />
           <span>Remember me</span>
         </label>
-
-        <NuxtLink
-          to="/forgot-password"
-          class="text-sm font-medium text-neutral-700 underline-offset-4 transition hover:text-neutral-900 hover:underline"
-        >
-          Forgot password?
-        </NuxtLink>
       </div>
 
       <!-- Login Button -->

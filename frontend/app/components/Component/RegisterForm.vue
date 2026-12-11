@@ -20,23 +20,31 @@ const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value
 }
 
-const handleRegister = () => {
+const { register } = useAuth()
+
+const handleRegister = async () => {
   errorMessage.value = ''
 
   if (!email.value.trim() || !password.value.trim()) {
-    errorMessage.value = 'Please enter both your email and password.'
+    errorMessage.value = 'Email dan password wajib diisi.'
     return
   }
 
   isSubmitting.value = true
 
-  // Dummy local interaction without backend/API
-  setTimeout(() => {
-    isSubmitting.value = false
+  try {
+    const res = await register(email.value, password.value)
     toast.success('Account created successfully', {
-      description: `Welcome, ${email.value.trim()}`,
+      description: `Welcome, ${res.user.name}`,
     })
-  }, 500)
+    await navigateTo('/')
+  } catch (err: any) {
+    const msg = err?.data?.error || err?.message || 'Gagal membuat akun.'
+    errorMessage.value = msg
+    toast.error('Registrasi gagal', { description: msg })
+  } finally {
+    isSubmitting.value = false
+  }
 }
 </script>
 
