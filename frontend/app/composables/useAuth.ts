@@ -88,11 +88,23 @@ export const useAuth = () => {
     }
   }
 
+  /**
+   * Memeriksa apakah user sudah login sebelum melakukan interaksi rating.
+   * Mengembalikan `true` jika sudah login, atau langsung redirect ke `/login` dan mengembalikan `false`.
+   */
+  function requireAuthForRating(): boolean {
+    if (isLoggedIn.value) return true
+
+    navigateTo('/login')
+    return false
+  }
+
   return {
     user,
     isLoggedIn,
     login,
     register,
     logout,
+    requireAuthForRating,
   }
 }
