@@ -29,6 +29,8 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/shops", handlers.GetShops(database))
+	mux.HandleFunc("POST /api/auth/register", handlers.Register(database))
+	mux.HandleFunc("POST /api/auth/login", handlers.Login(database))
 
 	log.Println("Server jalan di :8080")
 	log.Fatal(http.ListenAndServe(":8080", cors(mux)))
