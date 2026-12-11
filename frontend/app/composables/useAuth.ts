@@ -15,10 +15,12 @@ interface AuthResponse {
 }
 
 const AUTH_STORAGE_KEY = 'shop-rater:auth-user'
+const REMEMBERED_ACCOUNTS_KEY = 'shop-rater:remembered-accounts'
 
 export const useAuth = () => {
   const config = useRuntimeConfig()
   const user = useState<AuthUser | null>('auth-user', () => null)
+  const rememberedAccounts = useState<AuthUser[]>('auth-remembered-accounts', () => [])
   const isLoggedIn = computed(() => user.value !== null)
   const initialized = useState<boolean>('auth-user-init', () => false)
 
@@ -34,10 +36,31 @@ export const useAuth = () => {
             user.value = parsed
           }
         }
+        const rawAccounts = localStorage.getItem(REMEMBERED_ACCOUNTS_KEY)
+        if (rawAccounts) {
+          const parsedAccounts = JSON.parse(rawAccounts) as AuthUser[]
+          if (Array.isArray(parsedAccounts)) {
+            rememberedAccounts.value = parsedAccounts.filter((a) => a && a.email)
+          }
+        }
       } catch {
         // Ignore storage errors
       }
     })
+  }
+
+  function saveRememberedAccount(authUser: AuthUser) {
+    const filtered = rememberedAccounts.value.filter(
+      (a) => a.email.toLowerCase() !== authUser.email.toLowerCase(),
+    )
+    rememberedAccounts.value = [authUser, ...filtered]
+    if (import.meta.client) {
+      try {
+        localStorage.setItem(REMEMBERED_ACCOUNTS_KEY, JSON.stringify(rememberedAccounts.value))
+      } catch {
+        // Ignore storage errors
+      }
+    }
   }
 
   function setAuthUser(authUser: AuthUser, remember = true) {
@@ -64,7 +87,19 @@ export const useAuth = () => {
       body: { email: email.trim(), password },
     })
     setAuthUser(res.user, rememberMe)
+    if (rememberMe) {
+      saveRememberedAccount(res.user)
+    }
     return res
+  }
+
+  function switchAccount(email: string): boolean {
+    const target = rememberedAccounts.value.find(
+      (a) => a.email.toLowerCase() === email.toLowerCase(),
+    )
+    if (!target) return false
+    setAuthUser(target, true)
+    return true
   }
 
   async function register(email: string, password: string, name?: string): Promise<AuthResponse> {
@@ -101,9 +136,11 @@ export const useAuth = () => {
 
   return {
     user,
+    rememberedAccounts,
     isLoggedIn,
     login,
     register,
+    switchAccount,
     logout,
     requireAuthForRating,
   }
